@@ -34,6 +34,8 @@ button{font-family:inherit;font-size:16px;cursor:pointer}
 .sm{font-size:13px;padding:6px 10px}
 a.b{display:inline-block;text-decoration:none}
 .hide{display:none}
+.dh{font-weight:700;padding:10px 4px 6px;border-bottom:2px solid var(--ac);margin-top:6px}
+.tot b.dn{color:var(--gr)}
 label{display:block;font-size:14px;color:var(--mu);margin:8px 0 4px}
 </style>
 </head>
@@ -68,15 +70,17 @@ function inr(n){return '₹'+Number(n).toLocaleString('en-IN')}
 function dt(ts){var x=new Date(ts);return x.getDate()+'/'+(x.getMonth()+1)+'/'+x.getFullYear()}
 function tm(ts){var x=new Date(ts);return ('0'+x.getHours()).slice(-2)+':'+('0'+x.getMinutes()).slice(-2)}
 
-var STOP=['જમા','જમ્મા','મળ્યા','મળ્યું','પાછા','ઉધારી','ઉધાર','બાકી','રૂપિયા','રૂપીયા','રૂ','રૂ.','₹','rs','rs.','jama','udhar','udhaar','received','લખો','લખ','નોંધો','ખાતે','ખાતામાં','થી','ને','પાસેથી','પાસે','તરફથી','ના','નો','ની','નું'];
+var STOP=['જમા','જમ્મા','મળ્યા','મળ્યું','પાછા','ઉધારી','ઉધાર','બાકી','રૂપિયા','રૂપીયા','રૂ','રૂ.','₹','rs','rs.','jama','udhar','udhaar','received','લખો','લખ','નોંધો','ખાતે','ખાતામાં','થી','ને','પાસેથી','પાસે','તરફથી','ના','નો','ની','નું','દ્વારા','ઓનલાઈન','ઓનલાઇન','કર્યું','કર્યા','કર્યો','કરો','મોકલ્યા','મોકલ્યું'];
+var LB={udhar:'ઉધાર',jama:'જમા',gpay:'GPay'};
 function parse(t){
   t=norm(t).replace(/,/g,'');
   var m=t.match(/\d+(\.\d+)?/);
   var amt=m?parseFloat(m[0]):0;
-  var type=/જમા|જમ્મા|મળ્યા|મળ્યું|પાછા|jama|received/i.test(t)?'jama':'udhar';
-  var rest=m?t.replace(m[0],' '):t;
-  var sfx=/(પાસેથી|તરફથી|પાસે|ને|ના|નો|ની|નું)$/;
-  var w=rest.split(/\s+/).filter(Boolean).map(function(x){return x.length>3?x.replace(sfx,''):x})
+  var GP=/જીપે|જી પે|ગૂગલ પે|ગુગલ પે|ગૂગલપે|ગુગલપે|google ?pay|g ?pay/gi;
+  var type=t.search(GP)>=0?'gpay':/જમા|જમ્મા|મળ્યા|મળ્યું|પાછા|jama|received/i.test(t)?'jama':'udhar';
+  var rest=(m?t.replace(m[0],' '):t).replace(GP,' ');
+  var sfx=/(પાસેથી|તરફથી|પાસે|ને|ના|નો|ની|નું|એ)$/;
+  var w=rest.split(/\s+/).filter(Boolean).map(function(x){return x.length>4?x.replace(sfx,''):x})
     .filter(function(x){return STOP.indexOf(x.toLowerCase())<0});
   return {name:w.join(' ').trim(),amt:amt,type:type};
 }
@@ -101,7 +105,7 @@ function showConf(p){
   c.innerHTML='<div class="mu">આ બરાબર છે?</div>'+
   '<label>નામ</label><input id="cn" list="names" value="'+esc(p.name)+'">'+
   '<label>રકમ (₹)</label><input id="ca" type="number" inputmode="decimal" value="'+(p.amt||'')+'">'+
-  '<div class="row" style="margin:10px 0"><button class="b tg '+(p.type==='udhar'?'s':'')+'" data-a="t-udhar">ઉધાર (આપ્યા)</button><button class="b tg '+(p.type==='jama'?'s':'')+'" data-a="t-jama">જમા (મળ્યા)</button></div>'+
+  '<div class="row" style="margin:10px 0"><button class="b tg '+(p.type==='udhar'?'s':'')+'" data-a="t-udhar">ઉધાર</button><button class="b tg '+(p.type==='jama'?'s':'')+'" data-a="t-jama">જમા (રોકડ)</button><button class="b tg '+(p.type==='gpay'?'s':'')+'" data-a="t-gpay">GPay</button></div>'+
   '<div class="row"><button class="b g" style="flex:2" data-a="save">✔ સેવ કરો</button><button class="b" style="flex:1" data-a="cancel">રદ</button></div>';
 }
 
@@ -139,7 +143,7 @@ function render(){
   $('#top').classList.toggle('hide',view!=='home');
   var m=$('#main'),h='';
   if(view==='home'){
-    h+='<div class="tabs"><button class="b tg '+(tab==='led'?'s':'')+'" data-a="tab-led">ખાતાવહી</button><button class="b tg '+(tab==='today'?'s':'')+'" data-a="tab-today">આજનો હિસાબ</button></div>';
+    h+='<div class="tabs"><button class="b tg '+(tab==='led'?'s':'')+'" data-a="tab-led">ખાતાવહી</button><button class="b tg '+(tab==='today'?'s':'')+'" data-a="tab-today">આજનો હિસાબ</button><button class="b tg '+(tab==='gp'?'s':'')+'" data-a="tab-gp">GPay</button></div>';
     if(tab==='led'){
       h+='<div class="card">';
       if(!gs.length)h+='<div class="mu">હજી કોઈ નોંધ નથી. ઉપર માઈક દબાવી પહેલી નોંધ કરો.</div>';
@@ -151,13 +155,21 @@ function render(){
         var msg='📒 બાકી હિસાબ ('+dt(Date.now())+')\n'+gs.filter(function(g){return g.bal>0}).map(function(g){return g.name+': '+inr(g.bal)}).join('\n')+'\nકુલ: '+inr(tot);
         h+='<a class="b" target="_blank" rel="noopener" href="'+waLink(msg)+'">📤 આખો સારાંશ WhatsApp પર મોકલો</a>';
       }
+    }else if(tab==='gp'){
+      var gl=E.filter(function(x){return x.type==='gpay'}).sort(function(a,b){return b.ts-a.ts}),gt=0;
+      gl.forEach(function(x){gt+=x.amt});
+      h+='<div class="card tot"><div><div class="mu">કુલ GPay મળ્યા</div><b class="dn">'+inr(gt)+'</b></div><div class="mu">'+gl.length+' નોંધ</div></div><div class="card">';
+      if(!gl.length)h+='<div class="mu">હજી કોઈ GPay નોંધ નથી. બોલો: “રમેશભાઈ 500 જીપે”</div>';
+      var gd2='';
+      gl.forEach(function(x){var d=dt(x.ts);if(d!==gd2){gd2=d;h+='<div class="dh">📅 '+d+'</div>'}h+='<div class="li" style="cursor:default"><div>'+esc(x.name)+'<div class="mu">'+tm(x.ts)+'</div></div><div class="dn">+ '+inr(x.amt)+'</div></div>'});
+      h+='</div>';
     }else{
-      var td=E.filter(function(x){return dt(x.ts)===dt(Date.now())}),u=0,j=0;
-      td.forEach(function(x){if(x.type==='udhar')u+=x.amt;else j+=x.amt});
-      h+='<div class="card"><div class="tot"><div><div class="mu">આજનું ઉધાર</div><b class="up" style="font-size:22px">'+inr(u)+'</b></div><div style="text-align:right"><div class="mu">આજનું જમા</div><b class="dn" style="font-size:22px">'+inr(j)+'</b></div></div></div><div class="card">';
+      var td=E.filter(function(x){return dt(x.ts)===dt(Date.now())}),u=0,j=0,gp=0;
+      td.forEach(function(x){if(x.type==='udhar')u+=x.amt;else if(x.type==='gpay')gp+=x.amt;else j+=x.amt});
+      h+='<div class="card"><div class="tot" style="text-align:center;gap:6px"><div><div class="mu">ઉધાર</div><b class="up" style="font-size:19px">'+inr(u)+'</b></div><div><div class="mu">જમા</div><b class="dn" style="font-size:19px">'+inr(j)+'</b></div><div><div class="mu">GPay</div><b class="dn" style="font-size:19px">'+inr(gp)+'</b></div></div></div><div class="card">';
       if(!td.length)h+='<div class="mu">આજે હજી કોઈ નોંધ નથી.</div>';
       td.slice().reverse().forEach(function(x){
-        h+='<div class="li" style="cursor:default"><div><div>'+esc(x.name)+'</div><div class="mu">'+tm(x.ts)+'</div></div><div class="'+(x.type==='udhar'?'up':'dn')+'">'+(x.type==='udhar'?'− ':'+ ')+inr(x.amt)+'</div></div>';
+        h+='<div class="li" style="cursor:default"><div><div>'+esc(x.name)+'</div><div class="mu">'+tm(x.ts)+(x.type==='gpay'?' · GPay':'')+'</div></div><div class="'+(x.type==='udhar'?'up':'dn')+'">'+(x.type==='udhar'?'− ':'+ ')+inr(x.amt)+'</div></div>';
       });
       h+='</div>';
     }
@@ -172,8 +184,11 @@ function render(){
       h+='<a class="b g" target="_blank" rel="noopener" href="'+waLink(wm)+'" style="margin-bottom:12px">📲 WhatsApp રિમાઇન્ડર મોકલો</a>';
     }
     h+='<div class="card">';
+    var ld='';
     es.forEach(function(x){
-      h+='<div class="li" style="cursor:default"><div><div class="'+(x.type==='udhar'?'up':'dn')+'">'+(x.type==='udhar'?'ઉધાર ':'જમા ')+inr(x.amt)+'</div><div class="mu">'+dt(x.ts)+' · '+tm(x.ts)+'</div></div><button class="b sm" data-a="del" data-id="'+x.id+'">'+(delId===x.id?'ખરેખર કાઢવું?':'🗑')+'</button></div>';
+      var d=dt(x.ts);
+      if(d!==ld){ld=d;h+='<div class="dh">📅 '+d+'</div>'}
+      h+='<div class="li" style="cursor:default"><div><div class="'+(x.type==='udhar'?'up':'dn')+'">'+LB[x.type]+' '+inr(x.amt)+'</div><div class="mu">'+tm(x.ts)+'</div></div><button class="b sm" data-a="del" data-id="'+x.id+'">'+(delId===x.id?'ખરેખર કાઢવું?':'🗑')+'</button></div>';
     });
     h+='</div>';
   }
@@ -185,17 +200,18 @@ document.addEventListener('click',function(e){
   var a=b.dataset.a;
   if(a==='mic')mic();
   else if(a==='typed'){var t=$('#txt').value.trim();if(t){handleText(t);$('#txt').value=''}}
-  else if(a==='t-udhar'||a==='t-jama'){P.name=$('#cn').value;P.amt=parseFloat($('#ca').value)||0;P.type=a.slice(2);showConf(P)}
+  else if(a==='t-udhar'||a==='t-jama'||a==='t-gpay'){P.name=$('#cn').value;P.amt=parseFloat($('#ca').value)||0;P.type=a.slice(2);showConf(P)}
   else if(a==='save'){
     var n=$('#cn').value.trim(),am=parseFloat($('#ca').value);
     if(!n||!am||am<=0){say('નામ અને રકમ બંને જોઈએ.');return}
     E.push({id:Date.now()+''+Math.floor(Math.random()*1000),name:n,amt:am,type:P.type,ts:Date.now()});
     persist();$('#conf').classList.add('hide');P=null;
-    say('✔ સેવ થયું: '+n+' '+inr(am)+(E[E.length-1].type==='udhar'?' ઉધાર':' જમા'));render();
+    say('✔ સેવ થયું: '+n+' '+inr(am)+' '+LB[E[E.length-1].type]);render();
   }
   else if(a==='cancel'){$('#conf').classList.add('hide');P=null;say('રદ કર્યું.')}
   else if(a==='tab-led'){tab='led';render()}
   else if(a==='tab-today'){tab='today';render()}
+  else if(a==='tab-gp'){tab='gp';render()}
   else if(a==='open'){cur=b.dataset.k;view='cust';delId=null;render();window.scrollTo(0,0)}
   else if(a==='back'){view='home';delId=null;render()}
   else if(a==='del'){
