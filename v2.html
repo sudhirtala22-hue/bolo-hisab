@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>બોલો અને હિસાબ લખો v2</title>
+<style>
+:root{--bg:#faf7f2;--card:#fff;--tx:#1d1b18;--mu:#6b655c;--ac:#c2410c;--gr:#15803d;--rd:#b91c1c;--bd:#e7e0d4;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16140f;--card:#211e18;--tx:#f3eee6;--mu:#a39b8d;--ac:#fb923c;--gr:#4ade80;--rd:#f87171;--bd:#3a352b}}
+:root[data-theme="dark"]{--bg:#16140f;--card:#211e18;--tx:#f3eee6;--mu:#a39b8d;--ac:#fb923c;--gr:#4ade80;--rd:#f87171;--bd:#3a352b}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Noto Sans Gujarati","Shruti",sans-serif;font-size:17px}
+.w{max-width:560px;margin:0 auto;padding:14px 14px 90px}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 0 12px}
+h1{font-size:19px;margin:0}
+.v{font-size:12px;background:var(--ac);color:#fff;border-radius:6px;padding:2px 6px;vertical-align:middle}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+.tot{display:flex;justify-content:space-between;align-items:center}
+.tot b{font-size:26px;color:var(--rd)}
+.tot b.dn{color:var(--gr)}
+.mu{color:var(--mu);font-size:14px}
+.nt{color:var(--mu);font-size:13px;font-style:italic;margin-top:2px}
+#mic{display:block;margin:6px auto;width:96px;height:96px;border-radius:50%;border:0;background:var(--ac);color:#fff;font-size:40px;cursor:pointer}
+#mic.on{background:var(--rd);animation:p 1s infinite}
+@keyframes p{50%{transform:scale(1.08)}}
+#say{text-align:center;min-height:24px;margin:8px 0}
+.row{display:flex;gap:8px}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font-size:17px;font-family:inherit}
+input[type=checkbox]{width:20px;height:20px;padding:0;vertical-align:middle;margin-right:6px}
+button{font-family:inherit;font-size:16px;cursor:pointer}
+.b{padding:11px 14px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
+.b.p{background:var(--ac);color:#fff;border-color:var(--ac)}
+.b.g{background:var(--gr);color:#fff;border-color:var(--gr)}
+.tg{flex:1}.tg.s{background:var(--ac);color:#fff;border-color:var(--ac)}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tabs .b{padding:10px 4px;font-size:15px}
+.li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 4px;border-bottom:1px solid var(--bd);cursor:pointer}
+.li:last-child{border:0}
+.up{color:var(--rd);font-weight:700}.dn{color:var(--gr);font-weight:700}
+.sm{font-size:13px;padding:6px 10px}
+a.b{display:inline-block;text-decoration:none}
+.hide{display:none}
+.dh{font-weight:700;padding:10px 4px 6px;border-bottom:2px solid var(--ac);margin-top:6px}
+label{display:block;font-size:14px;color:var(--mu);margin:8px 0 4px}
+label.chk{margin:10px 0 0;text-align:center}
+.toast{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:536px;margin:0 auto;background:var(--tx);color:var(--bg);border-radius:14px;padding:12px 14px;z-index:20}
+.toast .row{margin-top:8px;flex-wrap:wrap}
+.toast .b{background:transparent;color:var(--bg);border-color:var(--bg);padding:7px 10px;font-size:14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.warn{border-color:var(--ac)}
+textarea{min-height:90px;resize:vertical}
+.hd{flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="w">
+<div class="hd"><h1>🎙️ બોલો અને હિસાબ લખો <span class="v">v2</span></h1><a id="shareApp" class="b sm" target="_blank" rel="noopener">🔗 એપ શેર</a><button class="b sm" data-a="set" aria-label="સેટિંગ">⚙</button></div>
+
+<div id="top">
+  <div class="card tot"><div><div class="mu">કુલ બાકી (લેવાના)</div><b id="tot">₹0</b></div><div class="mu" id="cnt"></div></div>
+  <div class="card">
+    <button id="mic" data-a="mic" aria-label="બોલો">🎤</button>
+    <div id="say" class="mu">માઈક દબાવો અને બોલો: “રમેશભાઈને 500 ઉધાર”, “સુરેશભાઈ 200 જીપે”, “મીના 100 રોકડા”</div>
+    <div class="row"><input id="txt" placeholder="અથવા અહીં લખો: સુરેશભાઈ 200 જીપે"><button class="b p" data-a="typed">નોંધો</button></div>
+    <label class="chk"><input type="checkbox" id="auto">આપોઆપ સેવ (પુષ્ટિ વગર)</label>
+  </div>
+  <div id="conf" class="card hide"></div>
+</div>
+
+<div id="main"></div>
+</div>
+<div id="toast" class="toast hide"></div>
+<datalist id="names"></datalist>
+
+<script>
+(function(){
+var $=function(s){return document.querySelector(s)};
+var KEY='hisab_v2',E=null;
+try{E=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){E=null}
+if(!E){
+  E=[];
+  try{
+    var o=JSON.parse(localStorage.getItem('hisab_v1')||'[]');
+    E=o.map(function(x){return {id:x.id,name:x.name,amt:x.amt,type:x.type==='jama'?'cash':x.type,ts:x.ts,txt:''}});
+    if(E.length)persist();
+  }catch(e){E=[]}
+}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(E))}catch(e){}}
+var AUTO=true;try{AUTO=localStorage.getItem('hisab_auto')!=='0'}catch(e){}
+
+var GD='૦૧૨૩૪૫૬૭૮૯';
+function norm(s){return s.replace(/[૦-૯]/g,function(c){return GD.indexOf(c)})}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function inr(n){return '₹'+Number(n).toLocaleString('en-IN')}
+function dt(ts){var x=new Date(ts);return x.getDate()+'/'+(x.getMonth()+1)+'/'+x.getFullYear()}
+function tm(ts){var x=new Date(ts);return ('0'+x.getHours()).slice(-2)+':'+('0'+x.getMinutes()).slice(-2)}
+var PH={};try{PH=JSON.parse(localStorage.getItem('hisab_v2_ph')||'{}')}catch(e){PH={}}
+function wa(m,k){var p=k?ph(k):'';return 'https://wa.me/'+p+'?text='+encodeURIComponent(m)}
+var LB={udhar:'ઉધાર',cash:'રોકડ',gpay:'GPay'};
+function cl(t){return t==='udhar'?'up':'dn'}
+function sg(t){return t==='udhar'?'− ':'+ '}
+
+var STOP=['જમા','જમ્મા','મળ્યા','મળ્યું','પાછા','રોકડા','રોકડ','રોકડે','કેશ','cash','ઉધારી','ઉધાર','બાકી','રૂપિયા','રૂપીયા','રૂ','રૂ.','₹','rs','rs.','jama','udhar','udhaar','received','લખો','લખ','નોંધો','ખાતે','ખાતામાં','થી','ને','પાસેથી','પાસે','તરફથી','ના','નો','ની','નું','દ્વારા','ઓનલાઈન','ઓનલાઇન','કર્યું','કર્યા','કર્યો','કરો','મોકલ્યા','મોકલ્યું','પે','gpay'];
+var GP=/જીપે|જી પે|ગૂગલ પે|ગુગલ પે|ગૂગલપે|ગુગલપે|google ?pay|g ?pay/gi;
+var CA=/રોકડા|રોકડ|રોકડે|કેશ|જમા|જમ્મા|મળ્યા|મળ્યું|પાછા|cash|jama|received/i;
+var UD=/ઉધારી|ઉધાર|બાકી|udhar|udhaar/i;
+function parse(t){
+  var s=norm(t).replace(/,/g,'');
+  var m=s.match(/\d+(\.\d+)?/);
+  var amt=m?parseFloat(m[0]):0;
+  var type='udhar',kw=true;
+  if(s.search(GP)>=0)type='gpay';
+  else if(CA.test(s))type='cash';
+  else if(UD.test(s))type='udhar';
+  else kw=false;
+  var rest=(m?s.replace(m[0],' '):s).replace(GP,' ');
+  var sfx=/(પાસેથી|તરફથી|પાસે|ને|ના|નો|ની|નું|એ)$/;
+  var w=rest.split(/\s+/).filter(Boolean).map(function(x){return x.length>4?x.replace(sfx,''):x})
+    .filter(function(x){return STOP.indexOf(x.toLowerCase())<0});
+  return {name:w.join(' ').trim(),amt:amt,type:type,kw:kw,txt:t.trim()};
+}
+
+function key(n){return n.trim().toLowerCase()}
+function bal(k){var b=0;E.forEach(function(x){if(key(x.name)===k)b+=x.type==='udhar'?x.amt:-x.amt});return b}
+function groups(){
+  var g={};
+  E.forEach(function(x){
+    var k=key(x.name);
+    var o=g[k]||(g[k]={k:k,name:x.name,bal:0,n:0,last:0});
+    o.bal+=x.type==='udhar'?x.amt:-x.amt;o.n++;
+    if(x.ts>=o.last){o.last=x.ts;o.name=x.name}
+  });
+  return Object.keys(g).map(function(k){return g[k]}).sort(function(a,b){return b.bal-a.bal});
+}
+function balTxt(b){return b>0?'કુલ બાકી: '+inr(b):b<0?'કુલ આગળ: '+inr(-b):'હિસાબ બરાબર ✅'}
+function entryMsg(x){return '📒 '+x.name+'\n'+LB[x.type]+' '+inr(x.amt)+' ('+dt(x.ts)+')\n'+balTxt(bal(key(x.name)))}
+function stmtMsg(k,name){
+  var es=E.filter(function(x){return key(x.name)===k}).slice(-15),s='📒 '+name+' નો હિસાબ\n';
+  es.forEach(function(x){s+=dt(x.ts)+'  '+LB[x.type]+'  '+inr(x.amt)+'\n'});
+  return s+'—\n'+balTxt(bal(k));
+}
+
+var P=null,view='home',tab='led',delId=null,cur=null,lastId=null,tT=null;
+function say(t){$('#say').textContent=t}
+
+function toast(x){
+  lastId=x.id;
+  var t=$('#toast');t.classList.remove('hide');
+  t.innerHTML='<div>✔ '+esc(x.name)+' · '+LB[x.type]+' '+inr(x.amt)+' સેવ થયું</div><div class="row"><button class="b" data-a="undo">↩ પાછું</button><button class="b" data-a="fix">✏ સુધારો</button><a class="b" target="_blank" rel="noopener" href="'+wa(entryMsg(x),key(x.name))+'">📤 WhatsApp</a></div>';
+  clearTimeout(tT);tT=setTimeout(function(){t.classList.add('hide')},10000);
+}
+function hideToast(){clearTimeout(tT);$('#toast').classList.add('hide')}
+
+function addEntry(n,am,type,txt){
+  var x={id:Date.now()+''+Math.floor(Math.random()*1000),name:n,amt:am,type:type,ts:Date.now(),txt:txt||''};
+  E.push(x);persist();$('#conf').classList.add('hide');P=null;
+  say('✔ સેવ થયું');render();toast(x);
+}
+
+function showConf(p){
+  P=p;var c=$('#conf');c.classList.remove('hide');
+  c.innerHTML='<div class="mu">આ બરાબર છે?</div>'+
+  '<label>નામ</label><input id="cn" list="names" value="'+esc(p.name)+'">'+
+  '<label>રકમ (₹)</label><input id="ca" type="number" inputmode="decimal" value="'+(p.amt||'')+'">'+
+  '<div class="row" style="margin:10px 0"><button class="b tg '+(p.type==='udhar'?'s':'')+'" data-a="t-udhar">ઉધાર</button><button class="b tg '+(p.type==='cash'?'s':'')+'" data-a="t-cash">રોકડ</button><button class="b tg '+(p.type==='gpay'?'s':'')+'" data-a="t-gpay">GPay</button></div>'+
+  '<div class="row"><button class="b g" style="flex:2" data-a="save">✔ સેવ કરો</button><button class="b" style="flex:1" data-a="cancel">રદ</button></div>';
+}
+
+var AIK='hisab_ai';
+function AIc(){
+  var d={on:false,prov:'gemini',model:'gemini-3.5-flash-lite',key:''};
+  try{var s=JSON.parse(localStorage.getItem(AIK)||'null');if(s)for(var k in s)d[k]=s[k]}catch(e){}
+  return d;
+}
+var SYS='You extract ONE shopkeeper ledger entry from a short spoken sentence in Gujarati, Hindi or English (speech-to-text, may contain errors). Reply with ONLY compact JSON: {"name":string,"amount":number,"type":"udhar"|"cash"|"gpay"|"unknown"}. Rules: name = the customer name in Gujarati script as spoken, without particles like ને, પાસેથી, એ. amount = number in digits (convert words: પાંચસો=500, હજાર=1000, સવા સો=125). type: udhar if goods or money were given on credit or it is a balance (ઉધાર, બાકી, લખો, udhar); gpay if paid by Google Pay, UPI or online (જીપે, ગૂગલ પે, GPay, ઓનલાઈન); cash if the customer paid cash or deposited (રોકડા, રોકડ, કેશ, જમા, મળ્યા). If unclear use "unknown".';
+function aiParse(t,c){
+  var ac=new AbortController(),to=setTimeout(function(){ac.abort()},15000),req;
+  if(c.prov==='claude'){
+    req=fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json','x-api-key':c.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:c.model,max_tokens:200,system:SYS,messages:[{role:'user',content:t}]})});
+  }else{
+    req=fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(c.model)+':generateContent?key='+encodeURIComponent(c.key),{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:SYS}]},contents:[{role:'user',parts:[{text:t}]}],generationConfig:{responseMimeType:'application/json',temperature:0}})});
+  }
+  return req.then(function(r){return r.json()}).then(function(j){
+    clearTimeout(to);
+    if(j.error)throw new Error(j.error.message||'API error');
+    var tx=c.prov==='claude'
+      ?(j.content||[]).map(function(p){return p.text||''}).join('')
+      :((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).map(function(p){return p.text||''}).join('');
+    var m=tx.match(/\{[\s\S]*\}/);
+    if(!m)throw new Error('જવાબ સમજાયો નહીં');
+    var o=JSON.parse(m[0]);
+    var ty=['udhar','cash','gpay'].indexOf(o.type)>=0;
+    return {name:String(o.name||'').trim(),amt:parseFloat(o.amount)||0,type:ty?o.type:'udhar',kw:ty,txt:t.trim()};
+  }).catch(function(e){
+    clearTimeout(to);
+    throw (e&&e.name==='AbortError'?new Error('સમય પૂરો થયો'):e);
+  });
+}
+
+function finish(p,keep){
+  if(!p.amt&&!p.name){say('સમજાયું નહીં. ફરી બોલો અથવા લખો.');return}
+  if(AUTO&&p.kw&&p.amt>0&&p.name){addEntry(p.name,p.amt,p.type,p.txt);return}
+  if(!keep)say('કૃપા કરી તપાસો અને સેવ કરો.');
+  showConf(p);
+}
+function handleText(t){
+  var c=AIc();
+  if(c.on&&c.key){
+    say('🤖 AI સમજી રહ્યું છે…');
+    aiParse(t,c).then(function(p){finish(p,false)}).catch(function(err){
+      var p=parse(t);
+      say('AI માં સમસ્યા: '+(err&&err.message?err.message:'')+' — સાદી રીતથી સમજ્યું.');
+      finish(p,true);
+    });
+    return;
+  }
+  finish(parse(t),false);
+}
+
+function ph(k){
+  var p=(PH[k]||'').replace(/\D/g,'');
+  if(!p)return '';
+  if(p.length===10)p='91'+p;
+  else if(p.length===11&&p.charAt(0)==='0')p='91'+p.slice(1);
+  return p;
+}
+function persistPH(){try{localStorage.setItem('hisab_v2_ph',JSON.stringify(PH))}catch(e){}}
+
+function bkBanner(){
+  var t=0;try{t=parseInt(localStorage.getItem('hisab_bk')||'0',10)||0}catch(e){}
+  if(E.length<3||Date.now()-t<7*864e5)return '';
+  return '<div class="card warn"><div>⚠ '+(t?'છેલ્લું બેકઅપ '+dt(t)+' ના રોજ':'બેકઅપ હજી લીધું નથી')+'. ફોન બદલાય કે બ્રાઉઝર ડેટા ભૂંસાય તો હિસાબ જતો રહે.</div><button class="b p sm" style="margin-top:8px" data-a="set">બેકઅપ લો</button></div>';
+}
+function stampBk(){try{localStorage.setItem('hisab_bk',Date.now()+'')}catch(e){}}
+function bkData(){return JSON.stringify({app:'bolo-hisab',v:2,ts:Date.now(),E:E,PH:PH})}
+function csvData(){
+  var r=['\ufeffતારીખ,સમય,નામ,પ્રકાર,રકમ,નોંધ'];
+  E.slice().sort(function(a,b){return a.ts-b.ts}).forEach(function(x){
+    r.push([dt(x.ts),tm(x.ts),x.name,LB[x.type],x.amt,x.txt||''].map(function(v){return '"'+String(v).replace(/"/g,'""')+'"'}).join(','));
+  });
+  return r.join('\r\n');
+}
+function dl(name,text,mime){
+  var b=new Blob([text],{type:mime}),u=URL.createObjectURL(b),a=document.createElement('a');
+  a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(u)},3000);
+}
+function bkMsg(t){var r=$('#bkres');if(r)r.textContent=t}
+function restoreFrom(txt){
+  var o;
+  try{o=JSON.parse(txt)}catch(e){bkMsg('❌ બેકઅપ વાંચી શકાયું નહીં.');return}
+  if(!o||!Array.isArray(o.E)){bkMsg('❌ આ બેકઅપ ફાઈલ નથી.');return}
+  var have={},n=0;
+  E.forEach(function(x){have[x.id]=1});
+  o.E.forEach(function(x){
+    if(x&&x.id&&x.name&&x.amt&&!have[x.id]&&LB[x.type]){
+      E.push({id:x.id,name:String(x.name),amt:+x.amt,type:x.type,ts:+x.ts||Date.now(),txt:x.txt||''});n++;
+    }
+  });
+  E.sort(function(a,b){return a.ts-b.ts});
+  if(o.PH)for(var k in o.PH)if(!PH[k])PH[k]=o.PH[k];
+  persist();persistPH();render();
+  bkMsg('✅ '+n+' નવી નોંધ પાછી આવી.');
+}
+function settingsHTML(){
+  var c=AIc();
+  return '<button class="b" data-a="back" style="margin-bottom:10px">← પાછા</button>'+
+  '<div class="card"><b>🤖 AI થી સમજો (વૈકલ્પિક)</b><div class="mu" style="margin:6px 0">કોઈ પણ રીતે બોલો તો પણ સમજે, જેમ કે “રમેશભાઈએ પાંચસો આપ્યા ગૂગલ પેથી”. ફક્ત AI Key નાખવાની છે.</div>'+
+  '<label class="chk" style="text-align:left"><input type="checkbox" id="aion"'+(c.on?' checked':'')+'>AI ચાલુ</label>'+
+  '<label>કંપની</label><select id="prov"><option value="gemini"'+(c.prov==='gemini'?' selected':'')+'>Google Gemini</option><option value="claude"'+(c.prov==='claude'?' selected':'')+'>Claude (Anthropic)</option></select>'+
+  '<label>મોડેલ (જરૂર પડે તો જ બદલો)</label><input id="aimodel" value="'+esc(c.model)+'">'+
+  '<label>AI Key</label><input id="aikey" type="password" autocomplete="off" value="'+esc(c.key)+'">'+
+  '<div class="row" style="margin-top:10px"><button class="b p" data-a="ai-save">સેવ</button><button class="b" data-a="ai-test">🧪 ચકાસો</button></div><div id="aires" class="mu" style="margin-top:8px"></div>'+
+  '<div class="mu" style="margin-top:8px">⚠ Key આ ફોનમાં જ સચવાય છે. બીજા કોઈને ફોન ન આપો, અને Key પર ખર્ચની મર્યાદા રાખો.</div></div>'+
+  '<div class="card"><b>💾 બેકઅપ અને નિકાસ</b>'+
+  '<div class="acts" style="margin-top:10px"><button class="b p" data-a="bk-file">📥 બેકઅપ ફાઈલ</button><button class="b" data-a="bk-copy">📋 કૉપી</button><button class="b" data-a="csv">📊 Excel (CSV)</button></div>'+
+  '<label>પાછું લાવવા: બેકઅપ ફાઈલ પસંદ કરો</label><input id="bkfile" type="file" accept=".json,.txt,application/json,text/plain">'+
+  '<label>અથવા કૉપી કરેલું અહીં પેસ્ટ કરો</label><textarea id="bktxt" placeholder="બેકઅપ લખાણ"></textarea>'+
+  '<button class="b g" style="margin-top:8px" data-a="restore">♻ પાછું લાવો</button><div id="bkres" class="mu" style="margin-top:8px"></div></div>';
+}
+function aiFromForm(){
+  return {on:$('#aion').checked,prov:$('#prov').value,model:$('#aimodel').value.trim(),key:$('#aikey').value.trim()};
+}
+
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null,on=false;
+function mic(){
+  if(!SR){say('આ બ્રાઉઝરમાં વૉઇસ ચાલતું નથી. Chrome વાપરો, અથવા નીચે લખીને નોંધો.');return}
+  if(on&&rec){rec.stop();return}
+  rec=new SR();rec.lang='gu-IN';rec.interimResults=true;rec.continuous=false;
+  rec.onstart=function(){on=true;$('#mic').classList.add('on');say('સાંભળી રહ્યો છું… બોલો')};
+  rec.onresult=function(e){
+    var t='';for(var i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;
+    say('“'+t+'”');
+    if(e.results[e.results.length-1].isFinal)handleText(t);
+  };
+  rec.onerror=function(e){
+    var er=e.error||'unknown';
+    say(er==='no-speech'?'કંઈ સંભળાયું નહીં, ફરી પ્રયત્ન કરો.':(er==='not-allowed'||er==='service-not-allowed')?'માઈકની મંજૂરી નથી ('+er+'). Chrome ના સાઈટ સેટિંગમાં માઈક Allow કરો, અથવા નીચે લખીને નોંધો.':er==='network'?'ઈન્ટરનેટ જોઈએ, વૉઇસ ઓળખ ઓનલાઈન ચાલે છે.':'વૉઇસમાં સમસ્યા ('+er+'). નીચે લખીને નોંધો.');
+  };
+  rec.onend=function(){on=false;$('#mic').classList.remove('on')};
+  try{rec.start()}catch(e){}
+}
+
+function dateRows(list,fn){
+  var h='',ld='';
+  list.forEach(function(x){var d=dt(x.ts);if(d!==ld){ld=d;h+='<div class="dh">📅 '+d+'</div>'}h+=fn(x)});
+  return h;
+}
+function note(x){return x.txt?'<div class="nt">“'+esc(x.txt)+'”</div>':''}
+function row(x,cust){
+  return '<div class="li" style="cursor:default"><div>'+(cust?'':'<div>'+esc(x.name)+'</div>')+'<div class="'+cl(x.type)+'">'+(cust?LB[x.type]+' '+inr(x.amt):sg(x.type)+inr(x.amt)+' · '+LB[x.type])+'</div><div class="mu">'+tm(x.ts)+'</div>'+note(x)+'</div>'+
+  (cust?'<button class="b sm" data-a="del" data-id="'+x.id+'">'+(delId===x.id?'ખરેખર કાઢવું?':'🗑')+'</button>':'')+'</div>';
+}
+function sum(l){var s=0;l.forEach(function(x){s+=x.amt});return s}
+function desc(l){return l.slice().sort(function(a,b){return b.ts-a.ts})}
+
+var TB=[['led','ખાતાવહી'],['today','આજે'],['gpay','GPay'],['cash','રોકડ']];
+
+function render(){
+  var gs=groups(),tot=0;gs.forEach(function(g){if(g.bal>0)tot+=g.bal});
+  $('#tot').textContent=inr(tot);$('#cnt').textContent=gs.length+' ગ્રાહક';
+  $('#names').innerHTML=gs.map(function(g){return '<option value="'+esc(g.name)+'">'}).join('');
+  $('#top').classList.toggle('hide',view!=='home');
+  var h='';
+  if(view==='home'){
+    h+=bkBanner();
+    h+='<div class="tabs">'+TB.map(function(t){return '<button class="b tg '+(tab===t[0]?'s':'')+'" data-a="tab" data-t="'+t[0]+'">'+t[1]+'</button>'}).join('')+'</div>';
+    if(tab==='led'){
+      h+='<div class="card">';
+      if(!gs.length)h+='<div class="mu">હજી કોઈ નોંધ નથી. ઉપર માઈક દબાવી પહેલી નોંધ કરો.</div>';
+      gs.forEach(function(g){
+        h+='<div class="li" data-a="open" data-k="'+esc(g.k)+'"><div><div>'+esc(g.name)+(PH[g.k]?' 📞':'')+'</div><div class="mu">'+g.n+' નોંધ</div></div><div class="'+(g.bal>0?'up':'dn')+'">'+(g.bal>0?inr(g.bal)+' લેવાના':g.bal<0?inr(-g.bal)+' આગળ':'બરાબર')+'</div></div>';
+      });
+      h+='</div>';
+      if(gs.length){
+        var msg='📒 બાકી હિસાબ ('+dt(Date.now())+')\n'+gs.filter(function(g){return g.bal>0}).map(function(g){return g.name+': '+inr(g.bal)}).join('\n')+'\nકુલ: '+inr(tot);
+        h+='<a class="b" target="_blank" rel="noopener" href="'+wa(msg)+'">📤 આખો સારાંશ WhatsApp પર મોકલો</a>';
+      }
+    }else if(tab==='today'){
+      var td=E.filter(function(x){return dt(x.ts)===dt(Date.now())});
+      var u=sum(td.filter(function(x){return x.type==='udhar'})),c=sum(td.filter(function(x){return x.type==='cash'})),g2=sum(td.filter(function(x){return x.type==='gpay'}));
+      h+='<div class="card"><div class="tot" style="text-align:center;gap:6px"><div><div class="mu">ઉધાર</div><b class="up" style="font-size:19px">'+inr(u)+'</b></div><div><div class="mu">રોકડ</div><b class="dn" style="font-size:19px">'+inr(c)+'</b></div><div><div class="mu">GPay</div><b class="dn" style="font-size:19px">'+inr(g2)+'</b></div></div></div><div class="card">';
+      if(!td.length)h+='<div class="mu">આજે હજી કોઈ નોંધ નથી.</div>';
+      desc(td).forEach(function(x){h+=row(x,false)});
+      h+='</div>';
+      if(td.length){
+        var tm2='📒 આજનો હિસાબ ('+dt(Date.now())+')\nઉધાર: '+inr(u)+'\nરોકડ: '+inr(c)+'\nGPay: '+inr(g2)+'\n—\n'+td.map(function(x){return x.name+' '+LB[x.type]+' '+inr(x.amt)}).join('\n');
+        h+='<a class="b" target="_blank" rel="noopener" href="'+wa(tm2)+'">📤 આજનો હિસાબ WhatsApp પર મોકલો</a>';
+      }
+    }else{
+      var l=desc(E.filter(function(x){return x.type===tab})),nm=LB[tab];
+      h+='<div class="card tot"><div><div class="mu">કુલ '+nm+' મળ્યા</div><b class="dn">'+inr(sum(l))+'</b></div><div class="mu">'+l.length+' નોંધ</div></div><div class="card">';
+      if(!l.length)h+='<div class="mu">હજી કોઈ '+nm+' નોંધ નથી. બોલો: “રમેશભાઈ 500 '+(tab==='gpay'?'જીપે':'રોકડા')+'”</div>';
+      h+=dateRows(l,function(x){return row(x,false)})+'</div>';
+      if(l.length){
+        var lm='📒 '+nm+' નોંધ\n'+l.slice(0,30).map(function(x){return dt(x.ts)+'  '+x.name+'  '+inr(x.amt)}).join('\n')+'\nકુલ: '+inr(sum(l));
+        h+='<a class="b" target="_blank" rel="noopener" href="'+wa(lm)+'">📤 WhatsApp પર મોકલો</a>';
+      }
+    }
+  }else if(view==='set'){
+    h+=settingsHTML();
+  }else{
+    var g=gs.filter(function(x){return x.k===cur})[0];
+    if(!g){view='home';render();return}
+    var es=desc(E.filter(function(x){return key(x.name)===cur}));
+    h+='<button class="b" data-a="back" style="margin-bottom:10px">← પાછા</button>';
+    h+='<div class="card tot"><div><div>'+esc(g.name)+'</div><div class="mu">'+(g.bal<0?'કુલ આગળ':'કુલ બાકી')+'</div></div><b class="'+(g.bal<0?'dn':'')+'">'+inr(Math.abs(g.bal))+'</b></div><div class="acts">';
+    if(g.bal>0)h+='<a class="b g" target="_blank" rel="noopener" href="'+wa('નમસ્તે '+g.name+', તમારી '+inr(g.bal)+' રકમ બાકી છે. કૃપા કરી સમયસર ચૂકવણી કરશો. આભાર 🙏',cur)+'">📲 રિમાઇન્ડર</a>';
+    h+='<a class="b" target="_blank" rel="noopener" href="'+wa(stmtMsg(cur,g.name),cur)+'">📤 આખો હિસાબ મોકલો</a></div><div class="card"><label style="margin-top:0">📞 ફોન નંબર (સીધા WhatsApp માટે)</label><div class="row"><input id="ph" type="tel" inputmode="numeric" placeholder="98XXXXXXXX" value="'+esc(PH[cur]||'')+'"><button class="b p" data-a="ph-save">સેવ</button></div>'+(ph(cur)?'<div class="mu" style="margin-top:6px">WhatsApp સીધું +'+ph(cur)+' પર ખૂલશે · <a href="tel:+'+ph(cur)+'">ફોન કરો</a></div>':'<div class="mu" style="margin-top:6px">નંબર ન હોય તો WhatsApp માં સંપર્ક જાતે પસંદ કરવો પડે.</div>')+'</div><div class="card">'+dateRows(es,function(x){return row(x,true)})+'</div>';
+  }
+  $('#main').innerHTML=h;
+}
+
+document.addEventListener('click',function(e){
+  var b=e.target.closest('[data-a]');if(!b)return;
+  var a=b.dataset.a;
+  if(a==='mic')mic();
+  else if(a==='typed'){var t=$('#txt').value.trim();if(t){handleText(t);$('#txt').value=''}}
+  else if(a.indexOf('t-')===0){P.name=$('#cn').value;P.amt=parseFloat($('#ca').value)||0;P.type=a.slice(2);showConf(P)}
+  else if(a==='save'){
+    var n=$('#cn').value.trim(),am=parseFloat($('#ca').value);
+    if(!n||!am||am<=0){say('નામ અને રકમ બંને જોઈએ.');return}
+    addEntry(n,am,P.type,P.txt);
+  }
+  else if(a==='cancel'){$('#conf').classList.add('hide');P=null;say('રદ કર્યું.')}
+  else if(a==='undo'){E=E.filter(function(x){return x.id!==lastId});persist();hideToast();say('પાછું લીધું.');render()}
+  else if(a==='fix'){
+    var x=E.filter(function(y){return y.id===lastId})[0];
+    if(x){E=E.filter(function(y){return y.id!==lastId});persist();hideToast();render();showConf({name:x.name,amt:x.amt,type:x.type,txt:x.txt});window.scrollTo(0,0)}
+  }
+  else if(a==='set'){view='set';delId=null;render();window.scrollTo(0,0)}
+  else if(a==='ph-save'){var d=($('#ph').value||'').replace(/\D/g,'');if(d)PH[cur]=d;else delete PH[cur];persistPH();render()}
+  else if(a==='ai-save'){try{localStorage.setItem(AIK,JSON.stringify(aiFromForm()));$('#aires').textContent='✅ સેવ થયું.'}catch(e){$('#aires').textContent='સેવ ન થયું.'}}
+  else if(a==='ai-test'){
+    var c2=aiFromForm(),r=$('#aires');
+    if(!c2.key){r.textContent='પહેલા AI Key નાખો.';return}
+    r.textContent='🤖 ચકાસી રહ્યો છું…';
+    aiParse('રમેશભાઈને પાંચસો રૂપિયા ગૂગલ પેથી મળ્યા',c2).then(function(p){r.textContent='✅ ચાલે છે: '+p.name+' · '+p.amt+' · '+LB[p.type]}).catch(function(er){r.textContent='❌ '+(er&&er.message?er.message:'સમસ્યા')});
+  }
+  else if(a==='bk-file'){dl('hisab-backup-'+dt(Date.now()).replace(/\//g,'-')+'.json',bkData(),'application/json');stampBk();bkMsg('✅ બેકઅપ ફાઈલ ડાઉનલોડ થઈ (Downloads માં). તેને WhatsApp કે Drive પર સાચવી રાખો.')}
+  else if(a==='bk-copy'){
+    var tx=bkData();$('#bktxt').value=tx;stampBk();
+    try{navigator.clipboard.writeText(tx).then(function(){bkMsg('✅ કૉપી થયું. WhatsApp માં પોતાને કે Notes માં પેસ્ટ કરી રાખો.')},function(){bkMsg('નીચેનું લખાણ જાતે સિલેક્ટ કરી કૉપી કરો.')})}catch(e){bkMsg('નીચેનું લખાણ જાતે સિલેક્ટ કરી કૉપી કરો.')}
+  }
+  else if(a==='csv'){dl('hisab.csv',csvData(),'text/csv;charset=utf-8');bkMsg('✅ Excel (CSV) ફાઈલ ડાઉનલોડ થઈ.')}
+  else if(a==='restore'){restoreFrom($('#bktxt').value)}
+  else if(a==='tab'){tab=b.dataset.t;render()}
+  else if(a==='open'){cur=b.dataset.k;view='cust';delId=null;render();window.scrollTo(0,0)}
+  else if(a==='back'){view='home';delId=null;render()}
+  else if(a==='del'){
+    if(delId===b.dataset.id){E=E.filter(function(x){return x.id!==delId});persist();delId=null}
+    else delId=b.dataset.id;
+    render();
+  }
+});
+$('#txt').addEventListener('keydown',function(e){if(e.key==='Enter'){var t=this.value.trim();if(t){handleText(t);this.value=''}}});
+document.addEventListener('change',function(e){
+  if(e.target.id==='prov'){var m=$('#aimodel');if(m.value==='gemini-3.5-flash-lite'||m.value==='claude-haiku-5-5')m.value=e.target.value==='claude'?'claude-haiku-5-5':'gemini-3.5-flash-lite'}
+  else if(e.target.id==='bkfile'){var f=e.target.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){restoreFrom(String(rd.result))};rd.readAsText(f)}
+});
+$('#auto').checked=AUTO;
+$('#auto').addEventListener('change',function(){AUTO=this.checked;try{localStorage.setItem('hisab_auto',AUTO?'1':'0')}catch(e){}});
+try{$('#shareApp').href=wa('📒 બોલીને ઉધારી-હિસાબ લખવાની એપ. ફોનના Chrome માં ખોલજો અને માઈકની મંજૂરી આપજો:\n'+location.href.split('#')[0])}catch(e){}
+render();
+})();
+</script>
+</body>
+</html>
